@@ -33,6 +33,10 @@
       "rectangle"
       "the-unarchiver"
       "typora"
+      # Yubico Authenticator, the companion app to a YubiKey: it sets the
+      # FIDO2 and PIV PINs and shows the OATH (TOTP) codes kept on the key.
+      # It does not update itself; `ws brew` upgrades it.
+      "yubico-authenticator"
     ];
 
     onActivation = {
