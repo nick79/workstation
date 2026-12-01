@@ -279,19 +279,19 @@ Caution: `ws remove` deletes the support files of a cask. These files contain
 the settings and the data of the application.
 
 To remove an application that this repository declares, do these steps. The
-example removes Typora from all Macs.
+example removes IINA from all Macs.
 
-1. Delete `"typora"` from `homebrew.casks` in `modules/darwin/homebrew.nix`.
+1. Delete `"iina"` from `homebrew.casks` in `modules/darwin/homebrew.nix`.
    For an application of one Mac, edit the host file.
 2. Run `ws switch`. The output of the build shows the removal:
 
    ```text
    ==> Homebrew declaration
-     - cask typora
+     - cask iina
    Removed entries stay installed (cleanup = "none"); follow with 'ws remove <name>'.
    ```
 
-3. Run `ws remove typora`. Activation does not uninstall a cask that you remove
+3. Run `ws remove iina`. Activation does not uninstall a cask that you remove
    from the list, because `cleanup` is `"none"`.
 
 To remove a Nix package, delete it from its module and run `ws switch`.

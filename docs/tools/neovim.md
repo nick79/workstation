@@ -2,7 +2,7 @@
 
 Neovim is the editor for quick edits in the terminal. Examples are a Git commit
 message, a configuration file, or a file that a script or Claude Code names.
-For development, use IntelliJ IDEA. See [intellij.md](intellij.md).
+For development, use VS Code. See [vscode.md](vscode.md).
 
 NixVim builds Neovim from the `nixvim/` directory of this repository. The
 editor has two plugins: the Monokai Pro colour scheme and Treesitter. It has
@@ -118,7 +118,7 @@ YAML block. All folds are open when a file opens.
 
 - Yank and paste use the macOS clipboard directly.
 - Neovim loads a file again when a different program changes it, for example
-  Git, IntelliJ IDEA or Claude Code. This occurs when the Neovim window gets
+  Git, VS Code or Claude Code. This occurs when the Neovim window gets
   the focus. If the buffer has changes that are not saved, Neovim asks first.
 - Neovim writes no swap files and no backup files. It keeps the undo history
   between sessions.

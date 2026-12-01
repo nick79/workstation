@@ -190,9 +190,9 @@ Start the tunnel in a terminal:
 ssh -N db-tunnel          # stays open until you press Ctrl-C
 ```
 
-Then connect from IntelliJ IDEA. Add a PostgreSQL data source with the host
-`localhost`, the port `5433` and the database `app`. See
-[intellij.md](intellij.md#databases).
+Then connect a database client to the host `localhost`, the port `5433` and
+the database `app`. For a client in VS Code, see
+[vscode.md](vscode.md#containers-and-databases).
 
 ### A second GitHub account
 

@@ -67,8 +67,8 @@ docker compose down           # stop the services
 colima stop
 ```
 
-IntelliJ IDEA shows the containers, the images and the logs in its Services
-tool window. See [intellij.md](intellij.md#docker-and-colima).
+The Container Tools extension of VS Code shows the containers, the images and
+the logs in a view. See [vscode.md](vscode.md#containers-and-databases).
 
 ## A profile for one project
 

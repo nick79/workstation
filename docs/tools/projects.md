@@ -37,13 +37,9 @@ configuration in `pyproject.toml`. uv, ruff and pytest read that file. A
    minutes.
 5. Commit the new `flake.lock` file. The versions then stay the same until you
    run `nix flake update` and `direnv reload`.
-6. Open the project in IntelliJ IDEA with `idea .`, and set its SDK one time.
-   See [intellij.md](intellij.md#set-up-a-project-one-time).
-
-Each `flake.nix` in this guide also makes a link to each toolchain in
-`.direnv/sdk`, in its `shellHook`. The path of a link does not change when
-Nix updates the toolchain. Thus IntelliJ IDEA uses the links as its SDK paths.
-See [intellij.md](intellij.md#stable-paths-in-direnvsdk).
+6. Open the project in VS Code. Run `code .` in the project directory, after
+   direnv loaded the dev shell. See
+   [vscode.md](vscode.md#the-toolchain-of-a-project).
 
 All repositories ignore `.direnv/`. Do not commit that directory.
 
@@ -59,15 +55,10 @@ direnv: loading ~/github/hello/.envrc
 direnv: using flake
 $ go version
 go version go1.25.1 darwin/arm64
-$ ls .direnv/sdk
-go
 $ go mod init example.com/hello
 $ git add flake.lock go.mod
-$ idea .
+$ code .
 ```
-
-In IntelliJ IDEA, set GOROOT to `.direnv/sdk/go` one time. The Go plugin then
-uses the Go from the dev shell.
 
 ## Why the files use mkShellNoCC
 
@@ -84,27 +75,58 @@ Nix SDK. This has two bad effects in the shell:
 Use `mkShell` only for a project that must build with the compiler toolchain
 of Nix.
 
-## What IntelliJ IDEA gets from the project
+## What VS Code gets from the project
 
-IntelliJ IDEA and its plugins supply the language support. The project
-supplies the toolchain. The dev shell links the toolchain into `.direnv/sdk`
-for the SDK settings of the IDE.
+VS Code and its extensions supply the language support. The project supplies
+the toolchain and the tools that must have the version of the project.
 
-| Language | The links in `.direnv/sdk` | The project also supplies |
+| Language | The dev shell supplies | The project also supplies |
 |---|---|---|
-| Python | None. IntelliJ IDEA uses `.venv` | Python (through uv), pytest, packages |
-| Java / Spring | `jdk` | Maven or Gradle, or their wrappers |
-| JavaScript / TypeScript / Vue | `node`, `pnpm` | TypeScript, eslint, prettier (`node_modules`) |
-| Go | `go` | golangci-lint |
-| Rust | `rust`, `rust-src` | rustfmt and clippy, in the `rust` link |
-| C / C++ | `cmake` | The compiler (Apple clang), libraries |
-| Ruby | `ruby` | Bundler and the gems in `.gems` |
-| PHP | `php`, `composer` | php-cs-fixer, phpstan or pint (`vendor/bin`) |
-| Elixir | `elixir`, `erlang` | The caches of mix and hex in the project |
-| Terraform | `terraform` | tflint |
+| Python | Nothing. uv supplies Python in `.venv` | pytest, Ruff and the packages (`.venv`) |
+| JavaScript / TypeScript / Vue | Node, pnpm | TypeScript, eslint, prettier (`node_modules`) |
+| Java / Spring | The JDK, `JAVA_HOME` | Maven or Gradle, or their wrappers |
+| Go | Go, golangci-lint | The modules |
+| Rust | rustc, cargo, rustfmt, clippy, `RUST_SRC_PATH` | The crates |
+| C / C++ | CMake, pkg-config, the libraries | The compiler is Apple clang |
+| Ruby | Ruby | Bundler and the gems in `.gems` |
+| PHP | PHP, Composer | php-cs-fixer, phpstan or pint (`vendor/bin`) |
+| Elixir | Elixir and Erlang | The caches of mix and hex in the project |
+| Terraform | Terraform, tflint | |
 
-[intellij.md](intellij.md#the-setting-for-each-language) gives the setting of
-the IDE for each link.
+[vscode.md](vscode.md) gives the extensions and the settings for Markdown,
+Python, JavaScript, TypeScript, HTML and CSS. For those languages, VS Code
+finds the tools in `.venv` and in `node_modules`. The terminal of VS Code
+loads the dev shell through direnv, as Ghostty does. See
+[vscode.md](vscode.md#the-toolchain-of-a-project).
+
+For the other languages, see [vscode.md](vscode.md#add-a-language).
+
+### The .vscode directory of a project
+
+A project can contain the settings that VS Code must use for it. Commit these
+two files, and each person who opens the project gets the same behaviour.
+
+`.vscode/extensions.json` names the extensions of the project. VS Code offers
+to install the ones that are not installed. This example is for a Python
+project:
+
+```json
+{
+  "recommendations": ["ms-python.python", "charliermarsh.ruff"]
+}
+```
+
+`.vscode/settings.json` contains the settings that are specific to the
+project. They have priority over the settings of the user. This example is
+for a TypeScript project:
+
+```json
+{
+  "js/ts.tsdk.path": "node_modules/typescript/lib",
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.formatOnSave": true
+}
+```
 
 ## Python
 
@@ -160,21 +182,20 @@ uv init
 uv add httpx
 uv add --dev pytest ruff
 uv run pytest
-idea .
+code .
 ```
 
 `uv init` creates `pyproject.toml` and `.python-version`. The first `uv add`
-creates `.venv` and `uv.lock`. In IntelliJ IDEA, select the uv environment of
-the project as the Python SDK one time. See
-[intellij.md](intellij.md#python-with-uv).
+creates `.venv` and `uv.lock`. VS Code finds `.venv` automatically and uses it
+as the interpreter. See [vscode.md](vscode.md#python-with-uv).
 
-For Jupyter notebooks, also run `uv add --dev jupyter`. See
-[intellij.md](intellij.md#jupyter-notebooks).
+For Jupyter notebooks in VS Code, also run `uv add --dev ipykernel`. See
+[vscode.md](vscode.md#jupyter-notebooks).
 
 ### The optional .envrc file
 
 An `.envrc` file is optional for Python. Without it, `uv run <command>` works,
-and IntelliJ IDEA uses `.venv` as the interpreter.
+and VS Code uses `.venv` as the interpreter.
 
 With it, `python` and `pytest` work directly in the shell. The effect is the
 same as `source .venv/bin/activate`:
@@ -212,8 +233,8 @@ watch_file pyproject.toml uv.lock
     let
       pkgs = nixpkgs.legacyPackages.aarch64-darwin;
       jdk = pkgs.jdk21;
-      # The JDK inside its macOS bundle. IntelliJ IDEA and Gradle expect this
-      # directory, not the top directory of the Nix package.
+      # The JDK inside its macOS bundle. Gradle and the Java tools of an
+      # editor expect this directory, not the top directory of the Nix package.
       javaHome = "${jdk.bundle}/Contents/Home";
     in {
       devShells.aarch64-darwin.default = pkgs.mkShellNoCC {
@@ -222,11 +243,6 @@ watch_file pyproject.toml uv.lock
           pkgs.maven             # or pkgs.gradle. Remove both if the project uses ./mvnw or ./gradlew
         ];
         JAVA_HOME = javaHome;
-        # Stable paths for IntelliJ IDEA (docs/tools/intellij.md).
-        shellHook = ''
-          mkdir -p .direnv/sdk
-          ln -sfn ${javaHome} .direnv/sdk/jdk
-        '';
       };
     };
 }
@@ -243,12 +259,12 @@ Change only the line `jdk = pkgs.jdk21;`.
 If the repository has a Maven wrapper or a Gradle wrapper, the wrapper
 downloads its own build tool. Then only the JDK is necessary in the dev shell.
 
-Example: make sure that the shell and the link use the JDK of the project.
+Example: make sure that the shell uses the JDK of the project.
 
 ```console
 $ java -version 2>&1 | head -1
 openjdk version "21.0.11" 2026-04-21 LTS
-$ readlink .direnv/sdk/jdk
+$ echo $JAVA_HOME
 /nix/store/<hash>-zulu-ca-jdk-21.0.11/Library/Java/JavaVirtualMachines/zulu-21.jdk/Contents/Home
 $ ./mvnw -v
 ```
@@ -269,13 +285,6 @@ The output of `./mvnw -v` contains the Java version and the path of the JDK.
           pkgs.nodejs_22         # must match "engines" in package.json
           pkgs.pnpm              # or remove this line and use npm, which comes with Node
         ];
-        # Stable paths for IntelliJ IDEA (docs/tools/intellij.md). Remove
-        # the pnpm line if the project uses npm.
-        shellHook = ''
-          mkdir -p .direnv/sdk
-          ln -sfn ${pkgs.nodejs_22} .direnv/sdk/node
-          ln -sfn ${pkgs.pnpm} .direnv/sdk/pnpm
-        '';
       };
     };
 }
@@ -289,11 +298,11 @@ PATH_add node_modules/.bin
 
 TypeScript, eslint, prettier and biome are `devDependencies` in
 `package.json`. `pnpm install` or `npm install` puts them in `node_modules`,
-and IntelliJ IDEA uses those versions.
+and the extensions of VS Code use those versions. See
+[vscode.md](vscode.md#javascript-typescript-html-and-css).
 
 The tools in `node_modules/.bin` are Node scripts. They start only with a Node
-interpreter. Thus set the Node interpreter of IntelliJ IDEA to
-`.direnv/sdk/node/bin/node`.
+interpreter. Thus run them in a terminal where direnv loaded the dev shell.
 
 Example: start work on a cloned project.
 
@@ -319,11 +328,6 @@ $ pnpm dev
           pkgs.go
           pkgs.golangci-lint
         ];
-        # Stable paths for IntelliJ IDEA (docs/tools/intellij.md).
-        shellHook = ''
-          mkdir -p .direnv/sdk
-          ln -sfn ${pkgs.go}/share/go .direnv/sdk/go
-        '';
       };
     };
 }
@@ -355,23 +359,16 @@ linters:
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
   outputs = { nixpkgs, ... }:
-    let
-      pkgs = nixpkgs.legacyPackages.aarch64-darwin;
-      # cargo, rustc, rustfmt and clippy in one directory. The Rust plugin of
-      # IntelliJ IDEA expects all of them in its toolchain directory.
-      rust = pkgs.symlinkJoin {
-        name = "rust-toolchain";
-        paths = [ pkgs.rustc pkgs.cargo pkgs.rustfmt pkgs.clippy ];
-      };
-    in {
+    let pkgs = nixpkgs.legacyPackages.aarch64-darwin; in {
       devShells.aarch64-darwin.default = pkgs.mkShellNoCC {
-        packages = [ rust ];
-        # Stable paths for IntelliJ IDEA (docs/tools/intellij.md).
-        shellHook = ''
-          mkdir -p .direnv/sdk
-          ln -sfn ${rust}/bin .direnv/sdk/rust
-          ln -sfn ${pkgs.rustPlatform.rustLibSrc} .direnv/sdk/rust-src
-        '';
+        packages = [
+          pkgs.rustc
+          pkgs.cargo
+          pkgs.rustfmt
+          pkgs.clippy
+        ];
+        # The source of the standard library, for rust-analyzer.
+        RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
       };
     };
 }
@@ -383,8 +380,8 @@ use flake
 ```
 
 rustfmt and clippy come from the project, because they must match its
-compiler. `.direnv/sdk/rust-src` is the source of the standard library, for
-the Rust plugin.
+compiler. `RUST_SRC_PATH` is the source of the standard library. rust-analyzer
+reads it for completion and navigation in the standard library.
 
 Some projects pin a toolchain in `rust-toolchain.toml`. For such a project, a
 Rust overlay (fenix or rust-overlay) is necessary in place of these packages.
@@ -421,11 +418,6 @@ the build tools and the libraries.
           pkgs.pkg-config
           # the libraries that the project links, for example pkgs.openssl
         ];
-        # Stable paths for IntelliJ IDEA (docs/tools/intellij.md).
-        shellHook = ''
-          mkdir -p .direnv/sdk
-          ln -sfn ${pkgs.cmake}/bin/cmake .direnv/sdk/cmake
-        '';
       };
     };
 }
@@ -436,12 +428,9 @@ the build tools and the libraries.
 use flake
 ```
 
-IntelliJ IDEA opens a CMake project from its `CMakeLists.txt`. Set the CMake
-path of the toolchain to `.direnv/sdk/cmake` one time.
-
-A project without CMake must supply a `compile_commands.json` file in its
-root. IntelliJ IDEA then opens the project from that file. To make the file
-with CMake, run these commands:
+The language servers for C and C++ read a `compile_commands.json` file in the
+project root. That file gives them the compiler flags of each source file. To
+make the file with CMake, run these commands:
 
 ```bash
 cmake -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON    # configure the project
@@ -462,13 +451,10 @@ ln -s build/compile_commands.json .                  # link the result into the 
           pkgs.ruby_3_4          # must match .ruby-version
           # the libraries for gems with native extensions, for example pkgs.libyaml, pkgs.postgresql
         ];
-        # The gems go into the project. The link is a stable path for
-        # IntelliJ IDEA (docs/tools/intellij.md).
+        # The gems go into the project.
         shellHook = ''
           export GEM_HOME="$PWD/.gems"
           export PATH="$GEM_HOME/bin:$PATH"
-          mkdir -p .direnv/sdk
-          ln -sfn ${pkgs.ruby_3_4} .direnv/sdk/ruby
         '';
       };
     };
@@ -480,8 +466,7 @@ ln -s build/compile_commands.json .                  # link the result into the 
 use flake
 ```
 
-Add the linter to the `Gemfile`. IntelliJ IDEA shows its results in the
-editor:
+Add the linter to the `Gemfile`:
 
 ```ruby
 group :development do
@@ -490,8 +475,7 @@ end
 ```
 
 Then run `bundle install`. Bundler installs the gems into `.gems/` in the
-project. Add `.gems/` to the `.gitignore` of the project. The run
-configurations of IntelliJ IDEA get `GEM_HOME` through direnv Everywhere.
+project. Add `.gems/` to the `.gitignore` of the project.
 
 ## PHP
 
@@ -507,12 +491,6 @@ configurations of IntelliJ IDEA get `GEM_HOME` through direnv Everywhere.
           pkgs.php84
           pkgs.php84Packages.composer
         ];
-        # Stable paths for IntelliJ IDEA (docs/tools/intellij.md).
-        shellHook = ''
-          mkdir -p .direnv/sdk
-          ln -sfn ${pkgs.php84} .direnv/sdk/php
-          ln -sfn ${pkgs.php84Packages.composer} .direnv/sdk/composer
-        '';
       };
     };
 }
@@ -553,15 +531,11 @@ Put php-cs-fixer, phpstan or pint in `composer.json` below `require-dev`.
         packages = [
           beam.elixir            # includes an Erlang that matches
         ];
-        # The caches of mix and hex go into the project. The links are
-        # stable paths for IntelliJ IDEA (docs/tools/intellij.md).
+        # The caches of mix and hex go into the project.
         shellHook = ''
           export MIX_HOME="$PWD/.nix-mix"
           export HEX_HOME="$PWD/.nix-hex"
           export PATH="$MIX_HOME/bin:$HEX_HOME/bin:$PATH"
-          mkdir -p .direnv/sdk
-          ln -sfn ${beam.elixir}/lib/elixir .direnv/sdk/elixir
-          ln -sfn ${beam.erlang}/lib/erlang .direnv/sdk/erlang
         '';
       };
     };
@@ -575,8 +549,7 @@ use flake
 
 `mix` and `hex` keep their caches in the project. Add `.nix-mix/` and
 `.nix-hex/` to the `.gitignore` of the project. The formatter obeys the
-`.formatter.exs` file of the project. The run configurations of IntelliJ IDEA
-get `MIX_HOME` and `HEX_HOME` through direnv Everywhere.
+`.formatter.exs` file of the project.
 
 ## Terraform
 
@@ -600,11 +573,6 @@ packages by default. Thus the flake lets Nix install only that one package:
           pkgs.terraform
           pkgs.tflint
         ];
-        # Stable paths for IntelliJ IDEA (docs/tools/intellij.md).
-        shellHook = ''
-          mkdir -p .direnv/sdk
-          ln -sfn ${pkgs.terraform} .direnv/sdk/terraform
-        '';
       };
     };
 }

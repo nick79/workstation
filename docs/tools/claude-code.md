@@ -188,11 +188,13 @@ The file has a syntax error. Activation does not change the file.
 2. Repair the file, or restore it from a backup.
 3. Run `ws switch` again.
 
-## Claude Code and IntelliJ IDEA
+## Claude Code and VS Code
 
-With the Claude Code plugin in IntelliJ IDEA, Claude sees the current file and
-the selection, and IntelliJ IDEA shows each proposed edit as a diff. See
-[intellij.md](intellij.md#claude-code).
+With the Claude Code extension in VS Code, Claude sees the current file, the
+selection and the problems, and VS Code shows each proposed edit as a diff.
+Run `claude` in the terminal of VS Code. The status line, the rules and the
+permissions of this guide apply there without a change. See
+[vscode.md](vscode.md#claude-code).
 
 ## See what Claude Code loaded
 

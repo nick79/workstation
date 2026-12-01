@@ -275,5 +275,7 @@ The build of `ws` runs shellcheck on the `ws` script automatically.
 
 ## Containers and databases
 
-This workstation has no terminal interface for containers or databases. Use
-IntelliJ IDEA for the two. See [intellij.md](intellij.md).
+This workstation has no terminal interface for containers or databases. For
+containers, use the `docker` command. See [containers.md](containers.md). VS
+Code has an extension for containers and an extension for PostgreSQL. See
+[vscode.md](vscode.md#containers-and-databases).

@@ -17,7 +17,7 @@ The configuration supports only Macs with Apple silicon (`aarch64-darwin`).
 | nix-darwin | Applies the system configuration: macOS settings, the firewall, Touch ID for `sudo` |
 | Home Manager | Applies the user configuration: the shell, Git, SSH, the command-line tools |
 | NixVim | Builds Neovim, the editor for quick edits in the terminal |
-| IntelliJ IDEA Ultimate | The IDE for development. It also connects to databases and to Docker |
+| VS Code | The editor for development: Markdown, Python, JavaScript, TypeScript and HTML |
 | Ghostty | The terminal |
 | zsh and Starship | The shell and its prompt |
 | Claude Code | The coding assistant |
@@ -90,7 +90,7 @@ problems.
 | [SSH](docs/tools/ssh.md) | The shared `~/.ssh/config`, the private hosts in `~/.ssh/config.local`, examples, keys |
 | [Git](docs/tools/git.md) | lazygit, merge conflicts, diffs with ec and delta, the email address of each Mac, the scan for secrets, the GitHub CLI (`gh`) |
 | [Projects](docs/tools/projects.md) | The files that a project must have for each language (`flake.nix`, `.envrc`, `pyproject.toml`), and what the editor gets from each file |
-| [IntelliJ IDEA](docs/tools/intellij.md) | The IDE: the toolchain of each project, Docker through Colima, databases, Claude Code |
+| [VS Code](docs/tools/vscode.md) | The development editor: the settings, the extensions in their sequence, the keys, the toolchain of each project, Markdown, Python, JavaScript and TypeScript, Claude Code |
 | [Neovim](docs/tools/neovim.md) | The editor for quick edits in the terminal: keys, files, spelling, folds |
 | [ws](docs/tools/ws.md) | How to build, activate, update and roll back the workstation, with Homebrew updates, uv updates and garbage collection |
 

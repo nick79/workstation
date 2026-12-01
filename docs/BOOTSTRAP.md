@@ -488,6 +488,7 @@ bootstrap:
 | Install the uv tools of this Mac | `uv tool install <name>` for each tool in the uv tool table of [ws.md](tools/ws.md#add-a-python-command-line-tool-with-uv). For example, the `work` Mac needs `semgrep` |
 | Set the Git email address of this Mac | `git config --file ~/.config/git/local user.email <address>`, one time. The address is not in the repository. Until you set it, Git refuses to commit |
 | Sign in to the applications | Sign in and restore the credentials of each application |
+| Set up VS Code | Write the settings and install the extensions, as [vscode.md](tools/vscode.md#first-start) describes. The bootstrap only installs VS Code |
 | Restore the SSH keys | Restore the keys and all other secret data from your password manager |
 | Clone your projects | Clone the project repositories into `~/github` |
 

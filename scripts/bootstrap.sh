@@ -448,6 +448,7 @@ manual_steps() {
                            once per machine, never in the repository
     ssh keys               restore from the password manager, or create new ones
     applications           sign in to the applications
+    vs code                settings and extensions, from docs/tools/vscode.md
     projects               clone your repositories
 
   A reproducible machine is one where the line between declared and mutable
