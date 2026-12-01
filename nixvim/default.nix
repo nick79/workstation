@@ -10,6 +10,14 @@
   programs.nixvim = {
     enable = true;
 
+    # NixVim compares its own release number with that of nixpkgs and warns
+    # when they differ. Both inputs follow their development branches
+    # (flake.nix), and NixVim raises its number some time after nixpkgs
+    # does, so the warning appears after every nixpkgs release without
+    # anything being wrong. Turn the check on again if either input ever
+    # moves to a release branch.
+    version.enableNixpkgsReleaseCheck = false;
+
     imports = [
       ./options.nix
       ./colorscheme.nix
