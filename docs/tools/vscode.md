@@ -1,8 +1,14 @@
 # VS Code
 
-VS Code is the editor for development on this workstation. This guide sets it
-up for Markdown, Python, JavaScript, TypeScript, HTML and CSS. Neovim stays as
+VS Code is the editor for development on this workstation. Neovim stays as
 the editor for quick edits in the terminal. See [neovim.md](neovim.md).
+
+This guide has two parts:
+
+- The base setup is for each Mac. It contains the settings, the theme, and
+  the extensions for Markdown and Python.
+- Each other stack has its own section, with its own extensions and settings.
+  Do only the sections of the stacks that you use on that Mac.
 
 Homebrew installs VS Code as the cask `visual-studio-code`. The cask is in the
 shared list in `modules/darwin/homebrew.nix`, thus each Mac gets it. The cask
@@ -25,7 +31,9 @@ Do the setup one time on each Mac, in the sequence of this guide.
 2. Write the settings. See [The settings](#the-settings).
 3. Install the extensions. See [The extensions](#the-extensions).
 4. Connect Claude Code. See [Claude Code](#claude-code).
-5. Read [The keys](#the-keys), and keep the cheat sheet near you for the first
+5. Do the section of each other stack that you use on this Mac. See
+   [The stacks](#the-stacks).
+6. Read [The keys](#the-keys), and keep the cheat sheet near you for the first
    weeks.
 
 VS Code shows a **Sign in** button for Settings Sync. Settings Sync copies the
@@ -83,8 +91,15 @@ commits them:
 2. Select **Preferences: Open User Settings (JSON)**.
 3. Replace the contents of the file with the block below, and save the file.
 
-Until the Monokai Pro extension is installed, VS Code shows a message about
-the theme and uses its default colours.
+Until the extensions are installed, VS Code marks some lines of this file.
+The marks go away when you install the extensions:
+
+- The two theme lines show a message, and VS Code uses its default colours.
+- The line with `charliermarsh.ruff` has a wavy line and the message "Value
+  is not accepted". VS Code accepts only a formatter that is installed.
+- The settings of an extension, for example `python.testing.pytestEnabled`
+  and `markdownlint.config`, are grey, with the message "Unknown
+  Configuration Setting".
 
 ```jsonc
 {
@@ -175,27 +190,13 @@ the theme and uses its default colours.
       "source.organizeImports.ruff": "explicit"
     }
   },
-  "notebook.formatOnSave.enabled": true,
-
-  // JavaScript, TypeScript, HTML and CSS. Prettier does the format, but only
-  // in a project that has a Prettier configuration file. ESLint repairs
-  // what it can when you press Cmd-S.
-  "js/ts.updateImportsOnFileMove.enabled": "always",
-  "js/ts.tsdk.promptToUseWorkspaceVersion": true,
-  "prettier.requireConfig": true,
-  "[javascript][javascriptreact][typescript][typescriptreact]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode",
-    "editor.formatOnSave": true,
-    "editor.codeActionsOnSave": {
-      "source.fixAll.eslint": "explicit"
-    }
-  },
-  "[json][jsonc][html][css][scss]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode",
-    "editor.formatOnSave": true
-  }
+  "notebook.formatOnSave.enabled": true
 }
 ```
+
+Each stack section below has a block with the name "Settings for this stack".
+To add such a block, put its lines before the last `}` of this file, and put
+a comma after the line that was the last one before.
 
 Notes about these settings:
 
@@ -211,10 +212,11 @@ Notes about these settings:
 
 ## The extensions
 
-Install the extensions in this sequence. The theme comes first, because the
-settings name it. The Python extension comes before Ruff and Jupyter, because
-they use the Python environment that it finds. Claude Code comes last, because
-it reads the problems that the other extensions report.
+These are the extensions of the base setup, for each Mac. Install them in
+this sequence. The theme comes first, because the settings name it. The
+Python extension comes before Ruff, because Ruff uses the Python environment
+that it finds. Claude Code comes last, because it reads the problems that the
+other extensions report.
 
 | Step | Extension | Identifier | Task |
 |---|---|---|---|
@@ -223,9 +225,7 @@ it reads the problems that the other extensions report.
 | 3 | markdownlint | `DavidAnson.vscode-markdownlint` | Shows style problems in Markdown files |
 | 4 | Python | `ms-python.python` | Python support. It also installs Pylance, the Python Debugger and Python Environments |
 | 5 | Ruff | `charliermarsh.ruff` | The lint rules and the format for Python |
-| 6 | ESLint | `dbaeumer.vscode-eslint` | The lint rules for JavaScript and TypeScript |
-| 7 | Prettier | `esbenp.prettier-vscode` | The format for JavaScript, TypeScript, JSON, HTML and CSS |
-| 8 | Claude Code | `anthropic.claude-code` | Connects Claude Code to the editor |
+| 6 | Claude Code | `anthropic.claude-code` | Connects Claude Code to the editor |
 
 Install them from the terminal by their identifiers:
 
@@ -235,8 +235,6 @@ code --install-extension EditorConfig.EditorConfig
 code --install-extension DavidAnson.vscode-markdownlint
 code --install-extension ms-python.python
 code --install-extension charliermarsh.ruff
-code --install-extension dbaeumer.vscode-eslint
-code --install-extension esbenp.prettier-vscode
 code --install-extension anthropic.claude-code
 ```
 
@@ -247,9 +245,7 @@ $ code --list-extensions
 anthropic.claude-code
 charliermarsh.ruff
 davidanson.vscode-markdownlint
-dbaeumer.vscode-eslint
 editorconfig.editorconfig
-esbenp.prettier-vscode
 monokai.theme-monokai-pro-vscode
 ms-python.debugpy
 ms-python.python
@@ -263,6 +259,8 @@ licence, press `Cmd-Shift-P` and select **Monokai Pro: enter license**.
 
 HTML, CSS, JSON, TypeScript and JavaScript need no extension for the language
 itself. VS Code contains their language support, Emmet and a Markdown preview.
+The extensions for the lint and the format of a JavaScript project are in
+[JavaScript, TypeScript, HTML and CSS](#javascript-typescript-html-and-css).
 
 ### Extensions for a special task
 
@@ -275,8 +273,6 @@ Install these extensions only when you have the task.
 | Even Better TOML | `tamasfe.even-better-toml` | Colours and checks for `pyproject.toml` and other TOML files |
 | YAML | `redhat.vscode-yaml` | Checks YAML files against a schema, for example a workflow of GitHub Actions |
 | Nix IDE | `jnoortheen.nix-ide` | Colours for Nix files, for example in this repository |
-| Biome | `biomejs.biome` | For a project that uses Biome in place of ESLint and Prettier |
-| Live Preview | `ms-vscode.live-server` | Shows an HTML page in VS Code and loads it again after each change |
 | Container Tools | `ms-azuretools.vscode-containers` | See [Containers and databases](#containers-and-databases) |
 | PostgreSQL | `ms-ossdata.vscode-pgsql` | See [Containers and databases](#containers-and-databases) |
 
@@ -296,50 +292,6 @@ popular extensions are a known attack. Obey these rules:
    and Markdown Mermaid are examples of extensions that are not necessary now.
 4. Do not trust a repository that you do not know. ESLint, Prettier and
    markdownlint run JavaScript from a trusted project.
-
-## The toolchain of a project
-
-Each project gets its toolchain from its own files. See
-[projects.md](projects.md). The parts of VS Code find that toolchain in
-different ways:
-
-| Part of VS Code | Where its tools come from |
-|---|---|
-| The terminal | zsh loads the dev shell through direnv, as in Ghostty |
-| Python, Ruff, the tests and the Python debugger | The `.venv` directory of the project. VS Code finds it automatically |
-| TypeScript, ESLint and Prettier | The `node_modules` directory of the project. They run on the JavaScript runtime that VS Code contains |
-| A task or a debug configuration that starts a command | The environment of VS Code itself. The dev shell is not there |
-
-Thus the editor functions for Python, JavaScript and TypeScript work without
-an extension for direnv. The Node of the dev shell is necessary only for the
-commands that you run, and you run those in the terminal.
-
-For a task or a debug configuration that must start a tool of the dev shell,
-put `direnv exec .` before the command. direnv then loads the dev shell for
-that one command.
-
-Example: a task in `.vscode/tasks.json` that starts the development server.
-
-```jsonc
-{
-  "version": "2.0.0",
-  "tasks": [
-    {
-      "label": "dev server",
-      "type": "shell",
-      "command": "direnv exec . pnpm dev",
-      "isBackground": true,
-      "problemMatcher": []
-    }
-  ]
-}
-```
-
-To run the task, press `Cmd-Shift-P`, select **Tasks: Run Task**, and select
-`dev server`.
-
-Start VS Code with `code .` from the project directory. If VS Code does not
-run at that time, it also gets the environment of that terminal.
 
 ## Markdown
 
@@ -436,7 +388,7 @@ If the tests are not in the `tests` directory, give pytest the path in
 }
 ```
 
-### Daily work
+### Python: daily work
 
 - When you save a file, Ruff formats it. When you press `Cmd-S`, Ruff also
   repairs the lint problems that it can repair, and it sorts the imports.
@@ -533,6 +485,107 @@ Ruff formats the cells of a notebook when you save it. To use JupyterLab in
 the browser, without VS Code, run `uv run --with jupyter jupyter lab` in the
 project.
 
+## The stacks
+
+The base setup is complete for Markdown and Python. Each section below adds
+one more stack. Do a section only on a Mac where you use that stack. Each
+section has the same parts: the extensions, the settings, the steps for a
+project, and the daily work.
+
+| Stack | Extensions | Section |
+|---|---|---|
+| JavaScript, TypeScript, HTML, CSS | ESLint, Prettier | [JavaScript, TypeScript, HTML and CSS](#javascript-typescript-html-and-css) |
+| Vue | Vue (Official) | [Vue](#vue) |
+| Java, Spring | Language Support for Java, Debugger for Java, Test Runner for Java, Spring Boot Tools, Spring Boot Dashboard | [Java and Spring](#java-and-spring) |
+| Ruby, Rails | Ruby LSP | [Ruby](#ruby) |
+| Elixir, Phoenix | Expert, Phoenix Framework | [Elixir and Phoenix](#elixir-and-phoenix) |
+| Go | Go | [Go](#go) |
+| Rust | rust-analyzer, LLDB DAP | [Rust](#rust) |
+| C, C++ | clangd, CMake Tools, LLDB DAP | [C and C++](#c-and-c) |
+| PHP, Laravel | Intelephense, PHP Debug, Laravel | [PHP](#php) |
+| Terraform | HashiCorp Terraform | [Terraform](#terraform) |
+
+VS Code starts the extension of a language only when a file of that language
+is open. Thus the extensions of one stack do not make the other projects
+slow.
+
+Read [The toolchain of a project](#the-toolchain-of-a-project) before the
+first stack. It applies to all stacks with a dev shell.
+
+## The toolchain of a project
+
+Each project gets its toolchain from its own files. See
+[projects.md](projects.md). The extensions find that toolchain in different
+ways:
+
+| Stack | Where the extensions find the tools |
+|---|---|
+| Python | The `.venv` directory of the project. VS Code finds it automatically |
+| TypeScript, ESLint, Prettier, Vue | The `node_modules` directory of the project. They run on the JavaScript runtime that VS Code contains |
+| Java, Ruby, Elixir, Go, Rust, C and C++, PHP, Terraform | The dev shell. The extension starts the compiler, the interpreter or the language server from `PATH` |
+
+The terminal of VS Code always has the dev shell. zsh loads it through direnv
+there, as in Ghostty.
+
+### Open a project with its dev shell
+
+A VS Code window gets the environment of the terminal that ran the `code`
+command. This is true also when VS Code already runs. Thus the rule for a
+project with a dev shell is: open it with `code .` from its directory.
+
+```console
+$ cd ~/github/myapp
+direnv: loading ~/github/myapp/.envrc
+direnv: using flake
+$ code .
+```
+
+The window keeps that environment until you close it. This has four results:
+
+- Use one window for one project. To go to a different project, run `code .`
+  in the directory of that project. Do not use **File > Open Recent** or
+  **File > Open Folder** for a project with a dev shell. A window that
+  changes its folder keeps the environment of the first project.
+- When VS Code starts, it can open the windows of the last session again.
+  Those windows do not have the dev shell. The setting below turns this off.
+- After `nix flake update`, or a change to `flake.nix` or `.envrc`, the
+  window has the old environment. **Developer: Reload Window** does not
+  change it. Close the window, go to the terminal, wait until direnv loads
+  the new dev shell, and run `code .` again.
+- `code .` for a directory that is already open only shows its window.
+
+Settings for the stacks that use the dev shell:
+
+```jsonc
+  "window.restoreWindows": "none"
+```
+
+### Tasks and the dev shell
+
+A task runs in the environment of its window. To make a task independent of
+the way that the window opened, put `direnv exec .` before the command.
+direnv then loads the dev shell for that one command.
+
+Example: a task in `.vscode/tasks.json` that starts the development server.
+
+```jsonc
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "dev server",
+      "type": "shell",
+      "command": "direnv exec . pnpm dev",
+      "isBackground": true,
+      "problemMatcher": []
+    }
+  ]
+}
+```
+
+To run the task, press `Cmd-Shift-P`, select **Tasks: Run Task**, and select
+`dev server`.
+
 ## JavaScript, TypeScript, HTML and CSS
 
 The project gets Node and pnpm from its dev shell. See
@@ -540,7 +593,41 @@ The project gets Node and pnpm from its dev shell. See
 ESLint and Prettier are `devDependencies` of the project, and the extensions
 use those versions.
 
-### Set up a project one time
+Extensions for this stack:
+
+| Extension | Identifier | Task |
+|---|---|---|
+| ESLint | `dbaeumer.vscode-eslint` | The lint rules for JavaScript and TypeScript |
+| Prettier | `esbenp.prettier-vscode` | The format for JavaScript, TypeScript, JSON, HTML and CSS |
+| Live Preview (optional) | `ms-vscode.live-server` | Shows an HTML page in VS Code and loads it again after each change |
+
+```bash
+code --install-extension dbaeumer.vscode-eslint
+code --install-extension esbenp.prettier-vscode
+```
+
+Settings for this stack. Prettier does the format, but only in a project that
+has a Prettier configuration file. ESLint repairs what it can when you press
+`Cmd-S`.
+
+```jsonc
+  "js/ts.updateImportsOnFileMove.enabled": "always",
+  "js/ts.tsdk.promptToUseWorkspaceVersion": true,
+  "prettier.requireConfig": true,
+  "[javascript][javascriptreact][typescript][typescriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      "source.fixAll.eslint": "explicit"
+    }
+  },
+  "[json][jsonc][html][css][scss]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true
+  }
+```
+
+### Set up a JavaScript or TypeScript project one time
 
 1. Load the dev shell and install the packages:
 
@@ -571,7 +658,7 @@ use those versions.
    (`eslint.config.js`) and a Prettier configuration. The smallest Prettier
    configuration is a `.prettierrc` file with the contents `{}`.
 
-### Daily work
+### JavaScript and TypeScript: daily work
 
 - When you save a file, Prettier formats it. When you press `Cmd-S`, ESLint
   also repairs the problems that it can repair.
@@ -626,6 +713,718 @@ and put these settings in the `.vscode/settings.json` of that project:
   }
 }
 ```
+
+## Vue
+
+Do the section
+[JavaScript, TypeScript, HTML and CSS](#javascript-typescript-html-and-css)
+first. Vue adds one extension to that stack. React needs no extension. VS
+Code contains the support for JSX and TSX.
+
+Extensions for this stack:
+
+| Extension | Identifier | Task |
+|---|---|---|
+| Vue (Official) | `Vue.volar` | The language support for `.vue` files |
+| Vitest (optional) | `vitest.explorer` | Shows the Vitest tests in the Testing view |
+| Tailwind CSS IntelliSense (optional) | `bradlc.vscode-tailwindcss` | Completion for Tailwind classes. Only for a project that uses Tailwind |
+
+```bash
+code --install-extension Vue.volar
+```
+
+Settings for this stack:
+
+```jsonc
+  "[vue]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      "source.fixAll.eslint": "explicit"
+    }
+  }
+```
+
+Notes:
+
+- The Vue extension uses the TypeScript support of VS Code. Do not set
+  `js/ts.experimental.useTsgo` to on. The Vue extension does not work with
+  that TypeScript version.
+- The Vitest extension starts `node` from `PATH`. Thus it needs a window with
+  the dev shell. See
+  [Open a project with its dev shell](#open-a-project-with-its-dev-shell).
+- If the editor shows old errors in a `.vue` file, select **Vue: Restart
+  Server** in the Command Palette.
+- To debug in the browser, press `Cmd-Shift-P`, select **Debug: Open Link**,
+  and type the address of the Vite server, for example
+  `http://localhost:5173`.
+
+## Java and Spring
+
+The dev shell supplies the JDK and `JAVA_HOME`. See
+[projects.md](projects.md#java--spring). The Java extension contains its own
+Java for its language server. It uses the JDK of the dev shell to compile and
+to run the project. It finds that JDK from `JAVA_HOME` when the window opens.
+
+Extensions for this stack:
+
+| Extension | Identifier | Task |
+|---|---|---|
+| Language Support for Java | `redhat.java` | Completion, navigation, refactoring, the format, the import of Maven and Gradle projects. It includes the Lombok support |
+| Debugger for Java | `vscjava.vscode-java-debug` | Run and debug |
+| Test Runner for Java | `vscjava.vscode-java-test` | JUnit and TestNG in the Testing view |
+| Spring Boot Tools | `vmware.vscode-spring-boot` | Completion in `application.properties` and `application.yml`, navigation to beans and endpoints |
+| Spring Boot Dashboard | `vscjava.vscode-spring-boot-dashboard` | Starts, stops and debugs Spring Boot applications |
+| Maven for Java (optional) | `vscjava.vscode-maven` | A tree of the Maven goals |
+| Gradle for Java (optional) | `vscjava.vscode-gradle` | A tree of the Gradle tasks |
+
+```bash
+code --install-extension redhat.java
+code --install-extension vscjava.vscode-java-debug
+code --install-extension vscjava.vscode-java-test
+code --install-extension vmware.vscode-spring-boot
+code --install-extension vscjava.vscode-spring-boot-dashboard
+```
+
+Settings for this stack:
+
+```jsonc
+  "java.configuration.updateBuildConfiguration": "automatic",
+  "java.debug.settings.hotCodeReplace": "auto",
+  "[java]": {
+    "editor.defaultFormatter": "redhat.java",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      "source.organizeImports": "explicit"
+    }
+  }
+```
+
+### Java: set up a project one time
+
+1. Load the dev shell, and make sure that Java has the version of the
+   project:
+
+   ```console
+   $ cd ~/github/myapp
+   direnv: loading ~/github/myapp/.envrc
+   direnv: using flake
+   $ java -version 2>&1 | head -1
+   openjdk version "21.0.11" 2026-04-21 LTS
+   ```
+
+2. Open the project with `code .`, and trust it.
+3. Open a Java file. The extension imports the Maven or Gradle project. The
+   first import downloads the dependencies, and this can take some minutes.
+   The status bar shows the progress.
+4. Press `Cmd-Shift-P`, and select **Java: Configure Java Runtime**. Make
+   sure that the JDK of the project has a path in `/nix/store` and the
+   version of the project.
+
+The format comes from the formatter of the extension. A project can have its
+own style file. Put the file in the project, and name it in
+`.vscode/settings.json`:
+
+```json
+{
+  "java.format.settings.url": ".vscode/eclipse-formatter.xml"
+}
+```
+
+A project that uses Spotless or google-java-format does the format in its
+build, for example with `./mvnw spotless:apply`. For such a project, set
+`editor.formatOnSave` to `false` in the `[java]` block of its
+`.vscode/settings.json`.
+
+### Java: daily work
+
+- When you save a file, the extension formats it. When you press `Cmd-S`, it
+  also sorts the imports and removes the ones that are not used.
+- To run or debug a program, click **Run** or **Debug** above its `main`
+  method.
+- For a Spring Boot application, click the Spring Boot Dashboard icon in the
+  Activity Bar. The dashboard shows the applications, their beans and their
+  endpoints. Click the run icon or the debug icon of an application.
+- While you debug, a saved change to the body of a method goes into the
+  running program. This is the setting `java.debug.settings.hotCodeReplace`.
+- The Testing view shows the tests. The same icons are in the gutter of a
+  test class.
+- The setting `java.configuration.updateBuildConfiguration` loads the
+  project again after a change to `pom.xml` or `build.gradle`.
+- When the editor shows errors that the build does not have, select **Java:
+  Clean Java Language Server Workspace** in the Command Palette.
+- Run the build in the terminal, for example `./mvnw verify` or
+  `./gradlew build`.
+
+## Ruby
+
+The dev shell supplies Ruby, and Bundler installs the gems into `.gems` in
+the project. See [projects.md](projects.md#ruby-rails-sinatra-padrino).
+
+Extensions for this stack:
+
+| Extension | Identifier | Task |
+|---|---|---|
+| Ruby LSP | `Shopify.ruby-lsp` | Completion, navigation, the format, the lint results, the tests, the debugger, ERB files |
+
+```bash
+code --install-extension Shopify.ruby-lsp
+```
+
+Settings for this stack. The value `none` tells Ruby LSP to use the Ruby of
+its window, which is the Ruby of the dev shell:
+
+```jsonc
+  "rubyLsp.rubyVersionManager": {
+    "identifier": "none"
+  }
+```
+
+The extension itself turns on the format when you save a Ruby file.
+
+### Ruby: set up a project one time
+
+1. Make sure that the linter is in the `Gemfile` of the project. Ruby LSP
+   uses RuboCop or Standard only when the `Gemfile` names it:
+
+   ```ruby
+   group :development do
+     gem "rubocop", require: false   # or "standard"
+   end
+   ```
+
+2. Load the dev shell and install the gems:
+
+   ```console
+   $ cd ~/github/myapp
+   direnv: loading ~/github/myapp/.envrc
+   direnv: using flake
+   $ bundle install
+   ```
+
+3. Add `.ruby-lsp/` to the `.gitignore` of the project. Ruby LSP keeps its
+   own bundle in that directory.
+4. Open the project with `code .`, and trust it.
+5. Open a Ruby file. Ruby LSP installs its gems into `.gems` the first time.
+   Click **{}** next to `Ruby` at the right of the status bar. Make sure
+   that the Ruby version is the version of the project.
+
+For a project that uses Standard, put these settings in its
+`.vscode/settings.json`:
+
+```json
+{
+  "rubyLsp.formatter": "standard",
+  "rubyLsp.linters": ["standard"]
+}
+```
+
+### Ruby: daily work
+
+- When you save a file, RuboCop or Standard formats it. The Problems view
+  shows the lint results.
+- For a Rails application, Ruby LSP adds its Rails support automatically. The
+  application must start without an error, because Ruby LSP loads it.
+- The Testing view shows the Minitest tests. For RSpec, add
+  `gem "ruby-lsp-rspec", require: false` to the development group of the
+  `Gemfile`.
+- **Ruby LSP: Go to relevant file** goes from a class to its test and back.
+- When the editor shows old results, select **Ruby LSP: Restart**.
+
+To debug, add a configuration to `.vscode/launch.json`. The first
+configuration runs the open file. The second connects to a Rails server:
+
+```jsonc
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "ruby_lsp",
+      "request": "launch",
+      "name": "Debug the open file",
+      "program": "ruby ${file}"
+    },
+    {
+      "type": "ruby_lsp",
+      "request": "attach",
+      "name": "Attach to the Rails server"
+    }
+  ]
+}
+```
+
+For the second configuration, start the server in the terminal first:
+
+```bash
+bundle exec rdbg -O -n -c -- bin/rails server -p 3000
+```
+
+## Elixir and Phoenix
+
+The dev shell supplies Elixir, Erlang and Expert. mix and hex keep their
+caches in the project. See [projects.md](projects.md#elixir--phoenix).
+
+Expert is the language server of the Elixir team. It replaces the three
+older servers: ElixirLS, Lexical and Next LS. Its publisher calls it an early
+version.
+
+| Expert has | Expert does not have |
+|---|---|
+| Go to definition, find references, go to implementation, call hierarchy | A debugger |
+| Go to a symbol in the file and in the project, hover, completion | The tests in the Testing view |
+| The compiler errors and warnings while you type | Dialyzer in the editor |
+| The format, also for HEEx templates | Rename |
+| Code actions, for example add an alias or extract a function | Credo in the editor |
+
+These functions are sufficient to read and to edit code. The other tasks stay
+in the terminal. See [Elixir: daily work](#elixir-daily-work).
+
+Extensions for this stack:
+
+| Extension | Identifier | Task |
+|---|---|---|
+| Expert | `ExpertLSP.expert` | Connects VS Code to the Expert of the dev shell. Colours for Elixir and EEx files |
+| Phoenix Framework | `phoenixframework.phoenix` | Colours for HEEx templates and `~H` sigils |
+
+```bash
+code --install-extension ExpertLSP.expert
+code --install-extension phoenixframework.phoenix
+```
+
+The publishers of the two extensions have no blue tick. The first extension
+comes from the Expert team, and the second from the Phoenix team. Do not
+install ElixirLS (`JakeBecker.elixir-ls`) together with Expert. The two
+extensions then format and examine the same files. ElixirLS also does not
+support the Elixir 1.18 with Erlang/OTP 28 that the dev shell supplies.
+
+Settings for this stack. The first two lines use the Expert of the dev shell,
+which agrees with the Elixir of the project. Without them, the extension
+looks for a version manager and downloads its own copy of Expert:
+
+```jsonc
+  "expert.server.versionManager": "none",
+  "expert.server.releasePathOverride": "expert",
+  "files.associations": {
+    "*.heex": "phoenix-heex"
+  },
+  "[elixir][eex][html-eex][phoenix-heex]": {
+    "editor.defaultFormatter": "ExpertLSP.expert",
+    "editor.formatOnSave": true
+  }
+```
+
+### Elixir: set up a project one time
+
+1. Load the dev shell. Install hex and rebar into the project, and get the
+   dependencies:
+
+   ```console
+   $ cd ~/github/myapp
+   direnv: loading ~/github/myapp/.envrc
+   direnv: using flake
+   $ mix local.hex --force
+   $ mix local.rebar --force
+   $ mix deps.get
+   ```
+
+2. Make sure that the dev shell contains Expert:
+
+   ```console
+   $ which expert
+   /nix/store/<hash>-expert-0.2.4/bin/expert
+   ```
+
+3. Open the project with `code .`, and trust it.
+4. Open an Elixir file. Expert builds its engine for the Elixir version, then
+   it compiles the project and makes an index. The first start for an Elixir
+   version takes less than one minute and needs the network.
+5. Open the Output view (`Cmd-Shift-U`), and select **Expert** in the list.
+   Make sure that the log shows the Elixir of the dev shell and the end of
+   the index:
+
+   ```text
+   [myapp] Found elixir executable at /nix/store/<hash>-elixir-1.18.6/bin/elixir
+   [myapp] Engine initialized for project myapp
+   Compiled myapp in 2.7 seconds
+   Indexed 4 source files in 16ms
+   ```
+
+Expert keeps its build and its index in the `.expert` directory of the
+project. That directory contains its own `.gitignore` file, thus Git does not
+show it. Expert does not change `_build`.
+
+To get the format for HEEx templates, the `.formatter.exs` file of the
+project must name the plugin. A new Phoenix project already has these lines:
+
+```elixir
+[
+  plugins: [Phoenix.LiveView.HTMLFormatter],
+  inputs: ["*.{heex,ex,exs}", "{config,lib,test}/**/*.{heex,ex,exs}"]
+]
+```
+
+### Elixir: daily work
+
+- `F12` goes to the definition of a function or a module. `Shift-F12` shows
+  the references. `Cmd-F12` goes from a behaviour or a protocol to its
+  implementations.
+- `Cmd-T` finds a module or a function in the project by its name.
+- Right-click a function and select **Show Call Hierarchy** to see the
+  functions that call it.
+- When you save a file, Expert formats it as `mix format` does. The format
+  obeys the `.formatter.exs` file of the project.
+- The Problems view shows the compiler errors and warnings.
+- When the editor shows old results, select **Expert: Restart language
+  server**. If the search does not find a symbol, select **Expert: Rebuild
+  code search index**.
+
+Do these tasks in the terminal:
+
+| Task | Command |
+|---|---|
+| Run all tests | `mix test` |
+| Run one test | `mix test test/myapp/user_test.exs:12` |
+| Start Phoenix with a shell | `iex -S mix phx.server` |
+| Stop at a line | Put `dbg()` or `IEx.pry()` in the code, and start the program with `iex` |
+| Credo | `mix credo` |
+| Dialyzer | `mix dialyzer`, with the `dialyxir` package in `mix.exs` |
+
+## Go
+
+The dev shell supplies Go, gopls, delve and golangci-lint. See
+[projects.md](projects.md#go).
+
+Extensions for this stack:
+
+| Extension | Identifier | Task |
+|---|---|---|
+| Go | `golang.go` | Completion, navigation, the format, the lint results, the tests, the debugger |
+
+```bash
+code --install-extension golang.go
+```
+
+Settings for this stack. The first line stops the questions about new
+versions of the tools, because the tools come from the dev shell. The other
+lines select golangci-lint as the linter:
+
+```jsonc
+  "go.toolsManagement.checkForUpdates": "local",
+  "go.lintTool": "golangci-lint-v2",
+  "go.alternateTools": {
+    "golangci-lint-v2": "golangci-lint"
+  }
+```
+
+The extension itself turns on the format and the sort of the imports when you
+save a Go file.
+
+The debugger needs the developer mode of macOS. Turn it on one time on each
+Mac:
+
+```bash
+sudo /usr/sbin/DevToolsSecurity -enable
+```
+
+### Go: set up a project one time
+
+1. Open the project with `code .` from its directory, and trust it.
+2. Press `Cmd-Shift-P`, and select **Go: Locate Configured Go Tools**. Make
+   sure that `go`, `gopls` and `dlv` have a path in `/nix/store`.
+3. If the extension asks to install or to update a tool, select **Cancel**.
+   An installation goes into `~/go/bin`, and the extension then uses that
+   copy in place of the tool of the dev shell.
+
+### Go: daily work
+
+- When you save a file, gopls formats it and sorts the imports.
+- golangci-lint examines the package when you save. Its settings are in the
+  `.golangci.yml` file of the project.
+- Click **run test** or **debug test** above a test function. The Testing
+  view shows all tests.
+- To debug a program, open its `main.go`, press `F5`, and select **Go: Launch
+  Package**.
+- When the editor shows old results, select **Go: Restart Language Server**.
+
+## Rust
+
+The dev shell supplies rustc, cargo, rustfmt, clippy and rust-analyzer. See
+[projects.md](projects.md#rust).
+
+Extensions for this stack:
+
+| Extension | Identifier | Task |
+|---|---|---|
+| rust-analyzer | `rust-lang.rust-analyzer` | Completion, navigation, the format, the results of clippy, the tests |
+| LLDB DAP | `llvm-vs-code-extensions.lldb-dap` | The debugger. It uses the LLDB of the Xcode Command Line Tools |
+
+```bash
+code --install-extension rust-lang.rust-analyzer
+code --install-extension llvm-vs-code-extensions.lldb-dap
+```
+
+Settings for this stack. The first line uses the rust-analyzer of the dev
+shell, which agrees with the compiler of the project:
+
+```jsonc
+  "rust-analyzer.server.path": "rust-analyzer",
+  "rust-analyzer.check.command": "clippy",
+  "rust-analyzer.testExplorer": true,
+  "lldb-dap.executable-path": "/Library/Developer/CommandLineTools/usr/bin/lldb-dap",
+  "[rust]": {
+    "editor.defaultFormatter": "rust-lang.rust-analyzer",
+    "editor.formatOnSave": true
+  }
+```
+
+### Rust: set up a project one time
+
+1. Open the project with `code .` from its directory, and trust it.
+2. Open a Rust file. Press `Cmd-Shift-P`, and select **rust-analyzer:
+   Status**. Make sure that the status shows no error about the standard
+   library.
+
+### Rust: daily work
+
+- When you save a file, rustfmt formats it, and clippy examines the project.
+- Click **Run** or **Debug** above `fn main` or above a test function. The
+  Testing view shows all tests.
+- `Cmd-.` on a line shows the repairs and the changes that rust-analyzer
+  offers.
+- When the editor shows old results, select **rust-analyzer: Restart
+  server**.
+- CodeLLDB (`vadimcn.vscode-lldb`) is a second debugger. It shows the values
+  of Rust types more clearly, but its publisher has no blue tick.
+
+## C and C++
+
+The compiler is Apple clang from the Xcode Command Line Tools. The dev shell
+supplies CMake, pkg-config and the libraries. See
+[projects.md](projects.md#c--c). clangd, clang-format and the debugger also
+come from the Xcode Command Line Tools. Thus they agree with the compiler.
+
+Extensions for this stack:
+
+| Extension | Identifier | Task |
+|---|---|---|
+| clangd | `llvm-vs-code-extensions.vscode-clangd` | Completion, navigation, the format, the checks of clang-tidy |
+| CMake Tools | `ms-vscode.cmake-tools` | Configure, build, run and test with CMake |
+| LLDB DAP | `llvm-vs-code-extensions.lldb-dap` | The debugger |
+
+```bash
+code --install-extension llvm-vs-code-extensions.vscode-clangd
+code --install-extension ms-vscode.cmake-tools
+code --install-extension llvm-vs-code-extensions.lldb-dap
+```
+
+Do not install the C/C++ extension of Microsoft (`ms-vscode.cpptools`)
+together with clangd. The two extensions then show each result two times.
+
+Settings for this stack:
+
+```jsonc
+  "clangd.path": "/usr/bin/clangd",
+  "clangd.arguments": ["--clang-tidy"],
+  "cmake.debugConfig": {
+    "type": "lldb-dap"
+  },
+  "lldb-dap.executable-path": "/Library/Developer/CommandLineTools/usr/bin/lldb-dap",
+  "[c][cpp]": {
+    "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd",
+    "editor.formatOnSave": true
+  }
+```
+
+### C and C++: set up a project one time
+
+1. Open the project with `code .` from its directory, and trust it. CMake
+   Tools gets `cmake` from the dev shell.
+2. CMake Tools asks for a kit or a preset. Select the preset of the project.
+   If the project has no presets, select the kit with **Clang** and the path
+   `/usr/bin/clang`.
+3. Press `Cmd-Shift-P`, and select **CMake: Configure**. CMake writes
+   `build/compile_commands.json`. clangd finds that file automatically.
+4. Select **clangd: Restart language server** one time after the first
+   configure.
+
+### C and C++: daily work
+
+- When you save a file, clangd formats it. The style comes from the
+  `.clang-format` file of the project. The checks come from its `.clang-tidy`
+  file.
+- `F7` builds the project. `Shift-F5` starts the debugger for the target that
+  is selected. `Ctrl-Shift-F5` runs the target without the debugger.
+- `Option-Cmd-O` goes from a source file to its header and back.
+- The Testing view shows the tests of CTest.
+- After a change to `CMakeLists.txt` that the editor does not see, select
+  **CMake: Delete Cache and Reconfigure**.
+
+## PHP
+
+The dev shell supplies PHP and Composer. The tools of the project are in
+`vendor/bin`. See [projects.md](projects.md#php).
+
+Extensions for this stack:
+
+| Extension | Identifier | Task |
+|---|---|---|
+| Intelephense | `bmewburn.vscode-intelephense-client` | Completion, navigation, the problems, the format |
+| PHP Debug | `xdebug.php-debug` | The debugger, with Xdebug |
+| Laravel (only for Laravel) | `laravel.vscode-laravel` | Routes, views, configuration, Blade templates, Pint, the tests |
+
+```bash
+code --install-extension bmewburn.vscode-intelephense-client
+code --install-extension xdebug.php-debug
+```
+
+Intelephense has free functions and functions that need a licence. The
+licence costs 30 euros one time. To enter it, select **Intelephense: Enter
+licence key**.
+
+| Free | With a licence |
+|---|---|
+| Go to definition, find references, go to a symbol | Go to implementation, go to type definition |
+| Completion, hover, signature help | Rename, code actions |
+| The problems, the format | Type hierarchy, code lenses, inlay hints |
+
+The free functions are sufficient to read code. Without a licence, find the
+classes that implement an interface with `Shift-F12` on the name of the
+interface.
+
+Settings for this stack. The first two lines turn off the basic PHP support
+of VS Code, because Intelephense replaces it:
+
+```jsonc
+  "php.suggest.basic": false,
+  "php.validate.enable": false,
+  "intelephense.environment.phpVersion": "8.4.0",
+  "[php]": {
+    "editor.defaultFormatter": "bmewburn.vscode-intelephense-client",
+    "editor.formatOnSave": true
+  }
+```
+
+### PHP: set up a project one time
+
+1. Load the dev shell and install the packages:
+
+   ```console
+   $ cd ~/github/myapp
+   direnv: loading ~/github/myapp/.envrc
+   direnv: using flake
+   $ composer install
+   ```
+
+2. Open the project with `code .`, and trust it.
+3. Open a PHP file. Intelephense makes an index of the project and of
+   `vendor`.
+
+For a Laravel project that formats with Pint, install the Laravel extension,
+and put these settings in the `.vscode/settings.json` of the project. Pint
+then formats the file after each save, and Intelephense does not:
+
+```json
+{
+  "Laravel.pint.runOnSave": true,
+  "[php]": {
+    "editor.formatOnSave": false
+  }
+}
+```
+
+### PHP: daily work
+
+- When you save a file, Intelephense formats it in the PSR-12 style.
+- The Problems view shows the errors that Intelephense finds. For PHPStan,
+  run `vendor/bin/phpstan analyse` in the terminal.
+- Run the tests in the terminal with `vendor/bin/phpunit` or
+  `vendor/bin/pest`. In a Laravel project, the Laravel extension shows the
+  tests in the Testing view.
+- When completion does not find a class, select **Intelephense: Index
+  workspace**.
+
+To debug, the PHP of the dev shell must contain Xdebug. See
+[projects.md](projects.md#php) for that dev shell. Then add this
+configuration to `.vscode/launch.json`:
+
+```jsonc
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Listen for Xdebug",
+      "type": "php",
+      "request": "launch",
+      "port": 9003
+    }
+  ]
+}
+```
+
+1. Set a breakpoint with `F9`, and press `F5`. VS Code waits for Xdebug.
+2. Start the script or the server with the variable `XDEBUG_TRIGGER`:
+
+   ```bash
+   XDEBUG_TRIGGER=1 php artisan serve
+   ```
+
+## Terraform
+
+The dev shell supplies Terraform and tflint. See
+[projects.md](projects.md#terraform).
+
+Extensions for this stack:
+
+| Extension | Identifier | Task |
+|---|---|---|
+| HashiCorp Terraform | `hashicorp.terraform` | Completion, navigation, validation and the format |
+
+```bash
+code --install-extension hashicorp.terraform
+```
+
+For a project that uses OpenTofu, install `opentofu.vscode-opentofu` in place
+of this extension.
+
+Settings for this stack:
+
+```jsonc
+  "[terraform]": {
+    "editor.defaultFormatter": "hashicorp.terraform",
+    "editor.formatOnSave": true
+  },
+  "[terraform-vars]": {
+    "editor.defaultFormatter": "hashicorp.terraform",
+    "editor.formatOnSave": true
+  }
+```
+
+### Terraform: set up a project one time
+
+1. Load the dev shell, and get the providers and the rules of tflint:
+
+   ```console
+   $ cd ~/github/infra
+   direnv: loading ~/github/infra/.envrc
+   direnv: using flake
+   $ terraform init
+   $ tflint --init
+   ```
+
+2. Open the project with `code .`, and trust it. The extension uses the
+   `terraform` command of the dev shell for the format, and it reads the
+   providers from `.terraform`.
+
+### Terraform: daily work
+
+- When you save a file, the extension formats it as `terraform fmt` does.
+- Completion knows the resources and the arguments of the providers after
+  `terraform init`.
+- **HashiCorp Terraform: validate** and **HashiCorp Terraform: plan** in the
+  Command Palette run the two commands in the terminal.
+- For tflint, run `tflint` in the terminal.
+- The extension adds a view with a login to HCP Terraform. The login is not
+  necessary. Right-click the view and hide it.
 
 ## Git
 
@@ -956,20 +1755,21 @@ connections, a list of the tables and a query editor. For a database behind a
 bastion host, start an SSH tunnel first. See
 [ssh.md](ssh.md#a-database-port-on-your-mac).
 
-## Add a language
+## A language that is not in this guide
 
-This guide sets up Markdown, Python, JavaScript, TypeScript, HTML and CSS. To
-add a language, do these steps:
+To add a language that has no section in this guide, do these steps:
 
-1. Give the project the `flake.nix` and the `.envrc` of the language. See
-   [projects.md](projects.md).
+1. Give the project a `flake.nix` and an `.envrc` with the toolchain of the
+   language. See [projects.md](projects.md).
 2. Install the extension of the language by its identifier. Obey the
    [rules for a safe extension](#rules-for-a-safe-extension).
-3. Find how the extension gets its toolchain. An extension that starts a
-   compiler or a language server from `PATH` gets it only when VS Code has the
-   environment of the dev shell. An extension with a setting for the path of
-   its toolchain can use that setting.
-4. Write the settings and the steps for the language into this guide.
+3. Open the project with `code .` from its directory. The extension then
+   finds the toolchain of the dev shell on `PATH`.
+4. If the language server of the extension must agree with the compiler, add
+   the language server to the dev shell, as the Go, Rust and Elixir sections
+   do.
+5. Write the extensions, the settings and the steps into a new section of
+   this guide.
 
 ## Problems and solutions
 
@@ -1022,7 +1822,7 @@ If the result is `0`, run `ws switch`. Homebrew installs the font as the cask
 The setting `prettier.requireConfig` is on. Thus Prettier formats only in a
 project that has a Prettier configuration file. Add a `.prettierrc` file to
 the project. See
-[Set up a project one time](#set-up-a-project-one-time).
+[Set up a JavaScript or TypeScript project one time](#set-up-a-javascript-or-typescript-project-one-time).
 
 ### ESLint shows no problems
 
@@ -1031,11 +1831,33 @@ the project. See
 3. Open the Output view (`Cmd-Shift-U`), and select **ESLint** in the list.
    The log shows the configuration error, if there is one.
 
+### An extension does not find the compiler, the interpreter or a tool
+
+Examples of this problem: the Java extension shows that it finds no JDK for
+the project, Ruby LSP shows the Ruby of macOS, the Go extension asks to
+install `gopls`, or rust-analyzer does not start.
+
+The window does not have the dev shell, or it has an old one. The cause is
+one of these:
+
+- VS Code opened the window again at its start.
+- The window opened from the Dock, from **File > Open Recent** or from
+  **File > Open Folder**.
+- The dev shell changed after the window opened.
+- `direnv allow` is necessary for the project. Then the terminal shows the
+  message `direnv: error ... .envrc is blocked`.
+
+To repair it, close the window. In a terminal, go to the project directory,
+and make sure that the tool is there, for example with `which ruby`. Then run
+`code .`. See
+[Open a project with its dev shell](#open-a-project-with-its-dev-shell).
+
 ### A task does not find `node`, `pnpm` or a different tool
 
-The task runs in the environment of VS Code, not in the dev shell. Put
-`direnv exec .` before the command. See
-[The toolchain of a project](#the-toolchain-of-a-project).
+The task runs in the environment of its window, and that window does not
+have the dev shell. Open the project with `code .`, or put `direnv exec .`
+before the command of the task. See
+[Tasks and the dev shell](#tasks-and-the-dev-shell).
 
 ### `Cmd-Esc` opens the Game Overlay of macOS
 

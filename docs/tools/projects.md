@@ -85,21 +85,21 @@ the toolchain and the tools that must have the version of the project.
 | Python | Nothing. uv supplies Python in `.venv` | pytest, Ruff and the packages (`.venv`) |
 | JavaScript / TypeScript / Vue | Node, pnpm | TypeScript, eslint, prettier (`node_modules`) |
 | Java / Spring | The JDK, `JAVA_HOME` | Maven or Gradle, or their wrappers |
-| Go | Go, golangci-lint | The modules |
-| Rust | rustc, cargo, rustfmt, clippy, `RUST_SRC_PATH` | The crates |
+| Go | Go, gopls, delve, golangci-lint | The modules |
+| Rust | rustc, cargo, rustfmt, clippy, rust-analyzer, `RUST_SRC_PATH` | The crates |
 | C / C++ | CMake, pkg-config, the libraries | The compiler is Apple clang |
 | Ruby | Ruby | Bundler and the gems in `.gems` |
 | PHP | PHP, Composer | php-cs-fixer, phpstan or pint (`vendor/bin`) |
-| Elixir | Elixir and Erlang | The caches of mix and hex in the project |
+| Elixir | Elixir, Erlang, Expert | The caches of mix and hex in the project |
 | Terraform | Terraform, tflint | |
 
-[vscode.md](vscode.md) gives the extensions and the settings for Markdown,
-Python, JavaScript, TypeScript, HTML and CSS. For those languages, VS Code
-finds the tools in `.venv` and in `node_modules`. The terminal of VS Code
-loads the dev shell through direnv, as Ghostty does. See
-[vscode.md](vscode.md#the-toolchain-of-a-project).
+[vscode.md](vscode.md#the-stacks) gives the extensions and the settings of VS
+Code for each language in this guide.
 
-For the other languages, see [vscode.md](vscode.md#add-a-language).
+For Python, VS Code finds the tools in `.venv`. For the other languages, the
+extensions start the compiler, the interpreter or the language server of the
+dev shell. They find it only in a window that you open with `code .` from the
+project directory. See [vscode.md](vscode.md#the-toolchain-of-a-project).
 
 ### The .vscode directory of a project
 
@@ -326,6 +326,8 @@ $ pnpm dev
       devShells.aarch64-darwin.default = pkgs.mkShellNoCC {
         packages = [
           pkgs.go
+          pkgs.gopls             # the language server, for the editor
+          pkgs.delve             # the debugger, for the editor
           pkgs.golangci-lint
         ];
       };
@@ -337,6 +339,9 @@ $ pnpm dev
 # .envrc
 use flake
 ```
+
+gopls and delve come from the dev shell, because they must match the Go
+version of the project. Thus VS Code does not install its own copies.
 
 Put the linter settings in the `.golangci.yml` file of the project. A small
 example:
@@ -366,6 +371,7 @@ linters:
           pkgs.cargo
           pkgs.rustfmt
           pkgs.clippy
+          pkgs.rust-analyzer     # the language server, for the editor
         ];
         # The source of the standard library, for rust-analyzer.
         RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
@@ -379,9 +385,9 @@ linters:
 use flake
 ```
 
-rustfmt and clippy come from the project, because they must match its
-compiler. `RUST_SRC_PATH` is the source of the standard library. rust-analyzer
-reads it for completion and navigation in the standard library.
+rustfmt, clippy and rust-analyzer come from the project, because they must
+match its compiler. `RUST_SRC_PATH` is the source of the standard library.
+rust-analyzer reads it for completion and navigation in the standard library.
 
 Some projects pin a toolchain in `rust-toolchain.toml`. For such a project, a
 Rust overlay (fenix or rust-overlay) is necessary in place of these packages.
@@ -502,6 +508,27 @@ use flake
 PATH_add vendor/bin
 ```
 
+To use the debugger of an editor, the PHP of the dev shell must contain
+Xdebug. Replace the two package lines with a PHP that has the extension:
+
+```nix
+        packages =
+          let
+            # PHP with Xdebug. Xdebug connects to the editor only when a
+            # request or a command asks for it (XDEBUG_TRIGGER).
+            php = pkgs.php84.buildEnv {
+              extensions = { enabled, all }: enabled ++ [ all.xdebug ];
+              extraConfig = ''
+                xdebug.mode=debug
+                xdebug.start_with_request=trigger
+              '';
+            };
+          in [
+            php
+            php.packages.composer
+          ];
+```
+
 Put php-cs-fixer, phpstan or pint in `composer.json` below `require-dev`.
 `composer install` puts them in `vendor/bin`.
 
@@ -530,6 +557,7 @@ Put php-cs-fixer, phpstan or pint in `composer.json` below `require-dev`.
       devShells.aarch64-darwin.default = pkgs.mkShellNoCC {
         packages = [
           beam.elixir            # includes an Erlang that matches
+          beam.expert            # the language server, for the editor
         ];
         # The caches of mix and hex go into the project.
         shellHook = ''
