@@ -18,6 +18,11 @@
 
   # Apps for this Mac only, on top of the shared list in modules/darwin/homebrew.nix.
   homebrew.casks = [
+    # Burp Suite Professional. PortSwigger ships one desktop app for both
+    # editions, so the cask is burp-suite (Homebrew renamed
+    # burp-suite-professional to it); the license key, entered in the app at
+    # first start, unlocks Professional. The key stays out of the repository.
+    "burp-suite"
     "mullvad-vpn"
     "telegram-desktop"
     "whatsapp"
