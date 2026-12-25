@@ -11,7 +11,7 @@ All personal configuration stays on each Mac.
 | The rules for all projects, for example the file deletion rule | `~/.claude/rules/*.md` | Yes, as read-only links |
 | The status line script | `~/.claude/statusline-command.sh` | Yes, as a read-only link |
 | The `personal-writing-style` skill | `~/.claude/skills/personal-writing-style/SKILL.md` | Yes, as a read-only link |
-| `statusLine`, `attribution`, the `ask` rules for delete commands, the `deny` rules for the Keychain and the `deniedMcpServers` entries for the Google connectors | `~/.claude/settings.json` | Yes. Each activation merges them into the file |
+| `statusLine`, `attribution`, the `ask` rules for delete commands, the `deny` rules for the Keychain, the `deniedMcpServers` entries for the Google connectors and the plugins in `enabledPlugins` | `~/.claude/settings.json` | Yes. Each activation merges them into the file |
 | The model, the theme, the TUI and all other keys of `settings.json` | `~/.claude/settings.json` | No. Change them with `/model` and `/config` |
 | Personal instructions (from `#` and `/memory`) | `~/.claude/CLAUDE.md` | No. They are private and stay on the Mac |
 | Auto memory (the message "Saved 2 memories") | `~/.claude/projects/<project>/memory/` | No. It stays on the Mac |
@@ -22,7 +22,7 @@ personal data gets into this public repository.
 
 ## How the merge of settings.json works
 
-Activation does not replace `~/.claude/settings.json`. It changes five keys
+Activation does not replace `~/.claude/settings.json`. It changes six keys
 and keeps all other keys:
 
 - It sets `statusLine` to the value in `settings.shared.json`.
@@ -30,6 +30,8 @@ and keeps all other keys:
 - It adds the shared `permissions.ask` rules that the file does not have.
 - It adds the shared `permissions.deny` rules that the file does not have.
 - It adds the shared `deniedMcpServers` entries that the file does not have.
+- It sets each plugin in the shared `enabledPlugins` to `true`. It keeps the
+  other plugins of the Mac.
 
 Example: the file on a Mac before an activation.
 
@@ -57,7 +59,8 @@ The lists are shortened in this example.
     "ask": ["Bash(docker system prune *)", "Bash(rm *)", "Bash(rmdir *)"],
     "deny": ["Bash(security find-generic-password *)", "Bash(gh auth token*)"]
   },
-  "deniedMcpServers": [{ "serverUrl": "https://gmailmcp.googleapis.com/*" }]
+  "deniedMcpServers": [{ "serverUrl": "https://gmailmcp.googleapis.com/*" }],
+  "enabledPlugins": { "claude-security@claude-plugins-official": true }
 }
 ```
 
@@ -217,6 +220,41 @@ To block one more connector:
 
 The merge only adds entries. To permit a connector again, remove its entry
 from `settings.shared.json` and from `~/.claude/settings.json` on each Mac.
+
+### Use the shared plugins
+
+`enabledPlugins` in `settings.shared.json` turns on one plugin from the
+official marketplace of Anthropic, for all projects:
+
+| Plugin | Use |
+|---|---|
+| `claude-security` | Run `/claude-security` to scan a repository or a diff for vulnerabilities. It runs only when you start it |
+
+Activation only turns the plugins on. Claude Code downloads the plugin files
+into `~/.claude/plugins/`. After the first `ws switch` with a new plugin, start
+Claude Code and then do a check:
+
+```bash
+claude plugin list
+```
+
+If a plugin is not in the list, install it one time:
+
+```bash
+claude plugin install claude-security@claude-plugins-official
+```
+
+The language server plugins of the marketplace, for example `pyright-lsp`,
+are not in the list. Each of them needs one fixed language server binary on
+the `PATH`. This repository installs no language tools globally, and a project
+can use a different checker. Claude runs the check command of the project
+instead.
+
+To add one more plugin for all Macs, add `"<name>@<marketplace>": true` to
+`enabledPlugins` and run `ws switch`. If you turn off a shared plugin in
+Claude Code, the next `ws switch` turns it on again. To remove a shared
+plugin, remove it from `settings.shared.json`. Then run
+`claude plugin uninstall <name>` on each Mac.
 
 ## If activation shows a warning about settings.json
 

@@ -12,6 +12,9 @@
     { "serverUrl": "https://drivemcp.googleapis.com/*" },
     { "serverUrl": "https://calendarmcp.googleapis.com/*" }
   ],
+  "enabledPlugins": {
+    "claude-security@claude-plugins-official": true
+  },
   "permissions": {
     "ask": [
       "Bash(rm *)",

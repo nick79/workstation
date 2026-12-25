@@ -43,7 +43,10 @@ in
   #   the machine's own (the same way Claude Code combines permission lists
   #   across files). deny blocks the commands that print Keychain secrets;
   # - deniedMcpServers gains the repository's entries the same way. They block
-  #   the Google connectors that Claude Code loads from the claude.ai account.
+  #   the Google connectors that Claude Code loads from the claude.ai account;
+  # - enabledPlugins gains the repository's plugins, keeping the machine's own.
+  #   The merge only turns a plugin on. Claude Code downloads the plugin files
+  #   itself, into ~/.claude/plugins/.
   # An unreadable file is left alone with a warning. Writes go through a
   # temporary file and are skipped when nothing would change.
   home.activation.claudeSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
@@ -66,6 +69,7 @@ in
         | .permissions.deny = $deny + ($s.permissions.deny - $deny)
         | (.deniedMcpServers // []) as $denied
         | .deniedMcpServers = $denied + ($s.deniedMcpServers - $denied)
+        | .enabledPlugins = ((.enabledPlugins // {}) + $s.enabledPlugins)
       ' "$claudeSettings")"
 
       if [[ "$(${jq} -S . "$claudeSettings")" == "$(printf '%s' "$claudeMerged" | ${jq} -S .)" ]]; then
