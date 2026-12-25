@@ -4,6 +4,8 @@
 #
 # Shared through this repository:
 #   ~/.claude/rules/file-deletion.md   read-only link; loaded for every project
+#   ~/.claude/rules/commit-attribution.md
+#                                      read-only link; loaded for every project
 #   ~/.claude/statusline-command.sh    read-only link
 #   ~/.claude/skills/personal-writing-style/SKILL.md
 #                                      read-only link; the prose style skill
@@ -23,6 +25,8 @@ in
 {
   home.file.".claude/rules/file-deletion.md".source = ./file-deletion.md;
 
+  home.file.".claude/rules/commit-attribution.md".source = ./commit-attribution.md;
+
   home.file.".claude/skills/personal-writing-style/SKILL.md".source =
     ./skills/personal-writing-style/SKILL.md;
 
@@ -32,10 +36,14 @@ in
   };
 
   # Merge the shared keys into settings.json without touching anything else:
-  # - statusLine is set to the repository's value;
+  # - statusLine and attribution are set to the repository's values. The empty
+  #   attribution strings stop Claude Code from adding its trailer to commits
+  #   and its line to pull requests;
   # - permissions.ask and permissions.deny gain the repository's rules, keeping
   #   the machine's own (the same way Claude Code combines permission lists
-  #   across files). deny blocks the commands that print Keychain secrets.
+  #   across files). deny blocks the commands that print Keychain secrets;
+  # - deniedMcpServers gains the repository's entries the same way. They block
+  #   the Google connectors that Claude Code loads from the claude.ai account.
   # An unreadable file is left alone with a warning. Writes go through a
   # temporary file and are skipped when nothing would change.
   home.activation.claudeSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
@@ -51,10 +59,13 @@ in
       claudeMerged="$(${jq} --slurpfile shared ${sharedSettings} '
         ($shared[0]) as $s
         | .statusLine = $s.statusLine
+        | .attribution = $s.attribution
         | (.permissions.ask // []) as $ask
         | .permissions.ask = $ask + ($s.permissions.ask - $ask)
         | (.permissions.deny // []) as $deny
         | .permissions.deny = $deny + ($s.permissions.deny - $deny)
+        | (.deniedMcpServers // []) as $denied
+        | .deniedMcpServers = $denied + ($s.deniedMcpServers - $denied)
       ' "$claudeSettings")"
 
       if [[ "$(${jq} -S . "$claudeSettings")" == "$(printf '%s' "$claudeMerged" | ${jq} -S .)" ]]; then

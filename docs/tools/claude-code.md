@@ -11,7 +11,7 @@ All personal configuration stays on each Mac.
 | The rules for all projects, for example the file deletion rule | `~/.claude/rules/*.md` | Yes, as read-only links |
 | The status line script | `~/.claude/statusline-command.sh` | Yes, as a read-only link |
 | The `personal-writing-style` skill | `~/.claude/skills/personal-writing-style/SKILL.md` | Yes, as a read-only link |
-| `statusLine`, the `ask` rules for delete commands and the `deny` rules for the Keychain | `~/.claude/settings.json` | Yes. Each activation merges them into the file |
+| `statusLine`, `attribution`, the `ask` rules for delete commands, the `deny` rules for the Keychain and the `deniedMcpServers` entries for the Google connectors | `~/.claude/settings.json` | Yes. Each activation merges them into the file |
 | The model, the theme, the TUI and all other keys of `settings.json` | `~/.claude/settings.json` | No. Change them with `/model` and `/config` |
 | Personal instructions (from `#` and `/memory`) | `~/.claude/CLAUDE.md` | No. They are private and stay on the Mac |
 | Auto memory (the message "Saved 2 memories") | `~/.claude/projects/<project>/memory/` | No. It stays on the Mac |
@@ -22,12 +22,14 @@ personal data gets into this public repository.
 
 ## How the merge of settings.json works
 
-Activation does not replace `~/.claude/settings.json`. It changes three keys
+Activation does not replace `~/.claude/settings.json`. It changes five keys
 and keeps all other keys:
 
 - It sets `statusLine` to the value in `settings.shared.json`.
+- It sets `attribution` to the value in `settings.shared.json`.
 - It adds the shared `permissions.ask` rules that the file does not have.
 - It adds the shared `permissions.deny` rules that the file does not have.
+- It adds the shared `deniedMcpServers` entries that the file does not have.
 
 Example: the file on a Mac before an activation.
 
@@ -50,10 +52,12 @@ The lists are shortened in this example.
     "type": "command",
     "command": "bash ~/.claude/statusline-command.sh"
   },
+  "attribution": { "commit": "", "pr": "" },
   "permissions": {
     "ask": ["Bash(docker system prune *)", "Bash(rm *)", "Bash(rmdir *)"],
     "deny": ["Bash(security find-generic-password *)", "Bash(gh auth token*)"]
-  }
+  },
+  "deniedMcpServers": [{ "serverUrl": "https://gmailmcp.googleapis.com/*" }]
 }
 ```
 
@@ -118,6 +122,10 @@ echo '{"cwd":"'"$PWD"'"}' | bash modules/home/claude/statusline-command.sh
 The command prints the status line for the current directory: the directory
 name, the Git branch and the Git status.
 
+In a session, the status line also shows the model and its effort level. If a
+flagged request moves the session to a fallback model, the status line shows
+the name of that model.
+
 ### Add a shared permission rule
 
 Add the rule to `modules/home/claude/settings.shared.json` and run `ws switch`.
@@ -167,6 +175,48 @@ removal has two steps:
 
 The opposite also applies. If you delete a shared rule in Claude Code, the
 next `ws switch` adds it again.
+
+### Keep Claude out of commit messages
+
+Two shared items apply to all projects on all Macs:
+
+- `attribution` in `settings.shared.json`. Its two empty strings stop Claude
+  Code from adding its co-author trailer to commits and its line to pull
+  request descriptions.
+- The rule `commit-attribution.md`. It tells Claude not to write such a line
+  on its own.
+
+To do a test, ask Claude for a commit in a test repository. Then read the
+message:
+
+```bash
+git log -1 --format=%B
+```
+
+The message must not contain a `Co-Authored-By` line.
+
+### Block a claude.ai connector
+
+Claude Code loads the connectors of the claude.ai account. The
+`deniedMcpServers` list in `settings.shared.json` blocks the Gmail, Google
+Drive and Google Calendar connectors by their URLs.
+
+To block one more connector:
+
+1. Run `claude mcp list` and find the URL of the connector.
+2. Add an entry to `deniedMcpServers` in
+   `modules/home/claude/settings.shared.json`. Use the host of the URL and
+   `/*`:
+
+   ```json
+   { "serverUrl": "https://mcp.example.com/*" }
+   ```
+
+3. Run `ws switch` and start Claude Code again.
+4. Run `claude mcp list` again. The connector must not be in the output.
+
+The merge only adds entries. To permit a connector again, remove its entry
+from `settings.shared.json` and from `~/.claude/settings.json` on each Mac.
 
 ## If activation shows a warning about settings.json
 

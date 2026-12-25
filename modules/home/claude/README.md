@@ -10,8 +10,9 @@ to use it and how to change it.
 | File | Target | Method |
 |---|---|---|
 | `file-deletion.md` | `~/.claude/rules/file-deletion.md` | A read-only link. Claude Code loads each file in `~/.claude/rules/` for all projects |
+| `commit-attribution.md` | `~/.claude/rules/commit-attribution.md` | A read-only link. This rule tells Claude not to add a co-author line or a generated-by line to a commit or a pull request |
 | `statusline-command.sh` | `~/.claude/statusline-command.sh` | A read-only link that is executable |
-| `settings.shared.json` | Three keys of `~/.claude/settings.json` | `default.nix` merges them on activation. It sets `statusLine`, and it adds the entries that `permissions.ask` and `permissions.deny` do not have. All other keys stay as they are on the Mac |
+| `settings.shared.json` | Five keys of `~/.claude/settings.json` | `default.nix` merges them on activation. It sets `statusLine` and `attribution`, and it adds the entries that `permissions.ask`, `permissions.deny` and `deniedMcpServers` do not have. All other keys stay as they are on the Mac |
 | `skills/personal-writing-style/SKILL.md` | `~/.claude/skills/personal-writing-style/SKILL.md` | A read-only link. This Claude Code skill writes prose in the voice of the owner |
 | `default.nix` | None | The module |
 

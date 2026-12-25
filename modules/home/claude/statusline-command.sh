@@ -151,6 +151,17 @@ if [ -n "$usage" ]; then
     line="${line} ${DIM}│${RESET} ${usage}"
 fi
 
+# --- model and effort -------------------------------------------------------
+# .model.display_name is the model the session runs on now. A flagged request
+# can move the session to a fallback model; the name here makes that visible.
+# .effort.level exists only for models that have an effort setting.
+model_name=$(echo "$input" | jq -r '.model.display_name // empty')
+effort_level=$(echo "$input" | jq -r '.effort.level // empty')
+if [ -n "$model_name" ]; then
+    line="${line} ${DIM}│${RESET} ${model_name}"
+    [ -n "$effort_level" ] && line="${line} ${DIM}${effort_level}${RESET}"
+fi
+
 # session cost, shown once it is worth seeing
 if [ "$(printf '%.0f' "$(echo "$cost_usd * 100" | bc -l 2>/dev/null || echo 0)")" -gt 0 ] 2>/dev/null; then
     line="${line} ${DIM}\$$(printf '%.2f' "$cost_usd")${RESET}"
