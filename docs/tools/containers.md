@@ -5,15 +5,20 @@ the Compose and Buildx plugins from `modules/home/containers.nix`. Home Manager
 links the two plugins into `~/.docker/cli-plugins`.
 
 This build of Colima supports only the `vz` VM type from Apple. nixpkgs
-normally adds QEMU (2.3 GiB) to Colima and Lima, and this configuration removes
-it. As a result, two options do not work:
+normally adds QEMU (2.3 GiB) and krunkit to Colima, and QEMU to Lima. This
+configuration removes both. QEMU is large and not necessary for `vz`. krunkit
+depends on `gfxstream`, which does not compile on macOS with the compiler of
+nixpkgs, and that failure stops the build of the full system. As a result,
+three options do not work:
 
 - `--vm-type qemu`
+- `--vm-type krunkit`
 - `--arch x86_64`, or a different architecture that is not the architecture of
   the Mac
 
-If one of these options is necessary for a project, add QEMU again in
-`modules/home/containers.nix`.
+If one of these options is necessary for a project, add QEMU or krunkit again
+in `modules/home/containers.nix`. For krunkit, first make sure that
+`nix build nixpkgs#krunkit` completes.
 
 ## Rules
 

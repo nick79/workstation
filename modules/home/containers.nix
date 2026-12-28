@@ -10,10 +10,16 @@ let
   # neither; `--vm-type qemu` and non-native architectures are not supported
   # by this build. An empty stand-in keeps the wrappers' PATH entries valid.
   noQemu = pkgs.runCommand "no-qemu" { } "mkdir -p $out/bin";
+  # Colima also wraps krunkit, its third VM type (GPU passthrough). krunkit
+  # pulls in gfxstream, which does not compile with nixpkgs' clang 23 on
+  # macOS and is not in the binary cache, so it would fail the whole system
+  # build. vz does not need it; `--vm-type krunkit` is not supported here.
+  noKrunkit = pkgs.runCommand "no-krunkit" { } "mkdir -p $out/bin";
   lima = pkgs.lima.override { qemu = noQemu; };
   colima = pkgs.colima.override {
     lima-full = lima;
     qemu = noQemu;
+    krunkit = noKrunkit;
   };
 in
 {
