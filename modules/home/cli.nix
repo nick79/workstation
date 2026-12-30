@@ -18,6 +18,12 @@
     # token in the macOS Keychain.
     pkgs.gh
 
+    # GnuPG (docs/tools/gnupg.md). A plain package rather than programs.gpg
+    # and services.gpg-agent: gpg starts its agent on demand, the nixpkgs
+    # build already asks for passphrases through pinentry-mac, and the keys
+    # and settings in ~/.gnupg stay on each Mac, outside this repository.
+    pkgs.gnupg
+
     # Python's one global tool. uv installs the interpreters, virtual
     # environments and packages; its tools and Pythons live in
     # ~/.local, independent of this binary.

@@ -89,6 +89,7 @@ problems.
 | [Containers](docs/tools/containers.md) | Colima and Docker: the rules, daily use, a profile for each project |
 | [SSH](docs/tools/ssh.md) | The shared `~/.ssh/config`, the private hosts in `~/.ssh/config.local`, examples, keys |
 | [Git](docs/tools/git.md) | lazygit, merge conflicts, diffs with ec and delta, the email address of each Mac, the scan for secrets, the GitHub CLI (`gh`) |
+| [GnuPG](docs/tools/gnupg.md) | `gpg`: keys, signatures, encryption, signed Git commits, the backup of a private key |
 | [Projects](docs/tools/projects.md) | The files that a project must have for each language (`flake.nix`, `.envrc`, `pyproject.toml`), and what the editor gets from each file |
 | [VS Code](docs/tools/vscode.md) | The development editor: the base setup for each Mac (settings, extensions, Markdown, Python), one section for each other stack with its extensions, Git, Claude Code, the keys |
 | [Neovim](docs/tools/neovim.md) | The editor for quick edits in the terminal: keys, files, spelling, folds |

@@ -13,8 +13,9 @@ $ which -a jq
 /usr/bin/jq
 ```
 
-Two tools from the same module have their sections in other guides: `gh` in
-[git.md](git.md) and `uv` in [projects.md](projects.md#python).
+Three tools from the same module have their sections in other guides: `gh` in
+[git.md](git.md), `uv` in [projects.md](projects.md#python) and `gpg` in
+[gnupg.md](gnupg.md).
 
 ## Find files: fd
 
