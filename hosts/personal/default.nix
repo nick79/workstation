@@ -23,7 +23,6 @@
     # burp-suite-professional to it); the license key, entered in the app at
     # first start, unlocks Professional. The key stays out of the repository.
     "burp-suite"
-    "mullvad-vpn"
     "telegram-desktop"
     "whatsapp"
   ];
